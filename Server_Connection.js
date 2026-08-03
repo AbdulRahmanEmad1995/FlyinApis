@@ -49,7 +49,7 @@ async function getSurveyFromYastartAndSentToZoho() {
         WHERE 
             c.press_key <> ''AND
             cq.Dstname <> 'test' AND
-            c.zohoid IS NULL
+            c.zohoid =''
         LIMIT 50
     `);
 
