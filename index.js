@@ -39,7 +39,7 @@ const TASK_REGISTRY = [
   {
     name: 'getSurveyFromYastartAndSentToZoho',
     key: 'getsurveyfromyastartandsenttozoho',
-    intervalMs: Number(process.env.ZOHO_SYNC_INTERVAL_MS || 20 * 1000),
+    intervalMs: Number(process.env.ZOHO_SYNC_INTERVAL_MS || 250 * 1000),
     task: null
   },
   {
