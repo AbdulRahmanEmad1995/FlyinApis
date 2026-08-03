@@ -1,22 +1,13 @@
 const express = require('express');
-<<<<<<< HEAD
 const cors = require('cors');
 const axios = require('axios');
 const { connectDB, getSurveyFromYastartAndSentToZoho } = require('./Server_Connection');
 const CheckOflineSalesIQ = require('./CheckOflineSalesIQ');
-
-const app = express();
-const PORT = process.env.PORT || 3000;
-
-=======
-const connectDB = require('./Server_Connection');
 const ZohoSyncSurveys = require('./ZohoSyncSurveys');
-const CheckOflineSalesIQ = require('./CheckOflineSalesIQ');
-const cors = require('cors');
+
 const app = express();
 const PORT = process.env.PORT || 3000;
-const axios = require('axios');
->>>>>>> ad4cc529abb94e670cc61cb1e397cd0e751ecf15
+
 app.use(cors());
 app.use(express.json());
 
@@ -28,19 +19,9 @@ app.get('/daley', (req, res) => {
   }, delay);
 });
 
-<<<<<<< HEAD
-=======
-app.listen(PORT, () => {
-  console.log(`API is running ons port ${PORT}`);
-});
-
->>>>>>> ad4cc529abb94e670cc61cb1e397cd0e751ecf15
 app.get('/', (req, res) => res.send('Flyin API Worker Running...'));
 app.listen(PORT, () => console.log(`🚀 Server listening on port ${PORT}`));
 
-// === Zoho API Task ===
-
-<<<<<<< HEAD
 const ZOHO_CONFIG = {
   surveyUrl: 'https://www.zohoapis.com/crm/v7/functions/voicesurveyyaster/actions/execute?auth_type=apikey&zapikey=1003.866c01ce870b054cfafa8b240a5cdf33.0bc3735048f836a43066795f402bd2f4',
   autoDispatcherUrl: 'https://www.zohoapis.com/crm/v7/functions/repair_availability_new_v/actions/execute?auth_type=apikey&zapikey=1003.866c01ce870b054cfafa8b240a5cdf33.0bc3735048f836a43066795f402bd2f4'
@@ -80,42 +61,21 @@ function getEnabledTaskConfigs() {
 const payload = {
   arguments: {
     message: 'Triggered from Render every 20s'
-=======
-const AutoDispatierAPI_URL = 'https://www.zohoapis.com/crm/v7/functions/repair_availability_new_v/actions/execute?auth_type=apikey&zapikey=1003.866c01ce870b054cfafa8b240a5cdf33.0bc3735048f836a43066795f402bd2f4';
-
-const payload = {
-  arguments: {
-    // Replace or adjust this structure if Zoho requires something specific
-    message: "Triggered from Render every 20s"
->>>>>>> ad4cc529abb94e670cc61cb1e397cd0e751ecf15
   }
 };
 
 async function callZohoFunction() {
-<<<<<<< HEAD
   try {
     const res = await axios.post(ZOHO_CONFIG.autoDispatcherUrl, payload, {
-=======
-  
-  try {
-    const res = await axios.post(AutoDispatierAPI_URL, payload, {
->>>>>>> ad4cc529abb94e670cc61cb1e397cd0e751ecf15
       headers: {
         'Content-Type': 'application/json'
       }
     });
-<<<<<<< HEAD
 
-=======
-    console.log(`✅ Success at ${new Date().toISOString()}`, res.data);
-
-    
->>>>>>> ad4cc529abb94e670cc61cb1e397cd0e751ecf15
     console.log(`✅ Success at ${new Date().toISOString()}`, res.data);
   } catch (err) {
     console.error(`❌ Error at ${new Date().toISOString()}`, err.response?.data || err.message);
   }
-<<<<<<< HEAD
 }
 
 function normalizeZohoRecords(zohoResponseData) {
@@ -264,23 +224,6 @@ async function fetchDatabaseTables() {
   }
 }
 
-let dbPollTimer = null;
-
-function startDatabasePolling() {
-  if (dbPollTimer) {
-    return;
-  }
-
-  const runFetch = () => {
-    fetchDatabaseTables().catch((err) => {
-      console.error(`❌ Unhandled DB polling error at ${new Date().toISOString()}:`, err.message);
-    });
-  };
-
-  runFetch();
-  dbPollTimer = setInterval(runFetch, 20 * 1000);
-}
-
 TASK_REGISTRY[0].task = callZohoFunction;
 TASK_REGISTRY[1].task = fetchDatabaseTables;
 TASK_REGISTRY[2].task = CheckOflineSalesIQ;
@@ -321,23 +264,7 @@ function startServices() {
 }
 
 startServices();
-=======
-  console.log("⏳ Starting 20s loop to call Zoho API...");
-}
 
-async function runZohoSyncSurveys() { 
-  const zohosync = await ZohoSyncSurveys();
-}
-// callZohoFunction();
-setInterval(callZohoFunction, 20 * 1000);
-//setInterval(runZohoSyncSurveys, 20 * 1000);
-
-setInterval(CheckOflineSalesIQ, 120 * 1000);
->>>>>>> ad4cc529abb94e670cc61cb1e397cd0e751ecf15
-
-
-
-// Add this route to your index.js
 app.get('/myip', async (req, res) => {
   try {
     const response = await axios.get('https://api.ipify.org?format=json');
