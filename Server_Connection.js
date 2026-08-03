@@ -53,7 +53,7 @@ async function getSurveyFromYastartAndSentToZoho() {
             c.satisfaction > 0 AND
             cq.Dstname <> 'test' AND
             c.zohoid IS NULL
-        LIMIT 10
+        LIMIT 50
     `);
 
     return result.rows;
