@@ -43,14 +43,11 @@ async function getSurveyFromYastartAndSentToZoho() {
             c.dst AS EXT,
             c.src AS Customer_Number,
             cq.Dstname AS Queue_Name
-        
         FROM cdr_cleaned c
         LEFT JOIN cdr_cleaned cq ON c.group_cdrid = cq.cdrid
         LEFT JOIN cdr_basic b ON c.uid = b.uid
         WHERE 
-            c.flag = 'satisfaction' AND
-            c.press_key IS NOT NULL AND
-            c.satisfaction > 0 AND
+            c.press_key <> ''AND
             cq.Dstname <> 'test' AND
             c.zohoid IS NULL
         LIMIT 50
