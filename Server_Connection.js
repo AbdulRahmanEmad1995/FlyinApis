@@ -47,9 +47,9 @@ async function getSurveyFromYastartAndSentToZoho() {
         LEFT JOIN cdr_cleaned cq ON c.group_cdrid = cq.cdrid
         LEFT JOIN cdr_basic b ON c.uid = b.uid
         WHERE 
-            c.press_key <> ''AND
-            cq.Dstname <> 'test' AND
-            c.zohoid =''
+            c.press_key <> ''
+            AND cq.Dstname <> 'test' 
+            AND (c.zohoid ='' OR c.zohoid IS NULL)
         LIMIT 50
     `);
 
