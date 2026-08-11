@@ -34,6 +34,7 @@ async function getSurveyFromYastartAndSentToZoho() {
         SELECT 
             c.id,
             c.cdrid,
+            c.uid,
             c.satisfaction,
             c.flag,
             c.press_key,
