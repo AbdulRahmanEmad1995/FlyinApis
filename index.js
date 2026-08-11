@@ -168,6 +168,7 @@ async function sendSurveyRowsToZoho(rows) {
   const formattedRows = rows.map((row) => ({
     id: row.id ?? null,
     cdrid: row.cdrid ?? '',
+    uid: row.uid ?? '',
     satisfaction: row.satisfaction ?? 0,
     flag: row.flag ?? '',
     press_key: row.press_key ?? '',
