@@ -7,7 +7,7 @@ const config = {
     host: process.env.DB_HOST || '34.185.206.104',
     port: Number(process.env.DB_PORT || 5432),
     database: process.env.DB_NAME || 'yeastar_reporting',
-    ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false
+    ssl: process.env.DB_SSL !== 'false' ? { rejectUnauthorized: false } : false
 };
 
 let pool;
@@ -34,6 +34,7 @@ async function getSurveyFromYastartAndSentToZoho() {
         SELECT 
             c.id,
             c.cdrid,
+            c.uid,
             c.satisfaction,
             c.flag,
             c.press_key,
@@ -43,23 +44,67 @@ async function getSurveyFromYastartAndSentToZoho() {
             c.dst AS EXT,
             c.src AS Customer_Number,
             cq.Dstname AS Queue_Name
-        
         FROM cdr_cleaned c
         LEFT JOIN cdr_cleaned cq ON c.group_cdrid = cq.cdrid
         LEFT JOIN cdr_basic b ON c.uid = b.uid
         WHERE 
-            c.flag = 'satisfaction' AND
-            c.press_key IS NOT NULL AND
-            c.satisfaction > 0 AND
-            cq.Dstname <> 'test' AND
-            c.zohoid IS NULL
-        LIMIT 10
+            (c.press_key <> '' AND c.press_key IS NOT NULL )
+            AND cq.Dstname <> 'test' 
+            AND (c.zohoid ='' OR c.zohoid IS NULL)
+        LIMIT 50
     `);
 
     return result.rows;
 }
+async function UpdatedYastarDataCDR_Cleaned() {
+    const db = await connectDB();
+    const result = await db.query(`
+        WITH rows_to_update AS (
+            SELECT
+                cc.ctid AS row_id,
+                d."Staff ID",
+                d.manager,
+                d.distribution,
+                d.lob,
+                d."Team Leader"
+            FROM public.cdr_cleaned cc
+            JOIN public.distribution d
+                ON (
+                    (cc.dst IS NOT NULL AND cc.dst = d.ext::text)
+                    OR
+                    (cc.src IS NOT NULL AND cc.src = d.ext::text)
+                )
+            WHERE
+                (
+                    cc.manager IS NULL
+                    OR cc.manager = ''
+                )
+                AND
+                (
+                    (
+                        cc.group_cdrid IS NOT NULL
+                        AND cc.group_cdrid <> ''
+                    )
+                    OR
+                    cc.call_type = 'Outbound'
+                )
+        )
+        UPDATE public.cdr_cleaned cc
+        SET
+            staffid = r."Staff ID",
+            manager = r.manager,
+            distribution = r.distribution,
+            lob = r.lob,
+            teamleader = r."Team Leader"
+        FROM rows_to_update r
+        WHERE cc.ctid = r.row_id;
+    `);
 
+    console.log('✅ Updated rows count in DB (UpdatedYastarDataCDR_Cleaned):', result.rowCount);
+    return { rowCount: result.rowCount };
+}
 module.exports = {
     connectDB,
-    getSurveyFromYastartAndSentToZoho
+    getSurveyFromYastartAndSentToZoho,
+    UpdatedYastarDataCDR_Cleaned
 };

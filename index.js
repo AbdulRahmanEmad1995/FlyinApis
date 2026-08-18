@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const axios = require('axios');
-const { connectDB, getSurveyFromYastartAndSentToZoho } = require('./Server_Connection');
+const { connectDB, getSurveyFromYastartAndSentToZoho, UpdatedYastarDataCDR_Cleaned } = require('./Server_Connection');
 const CheckOflineSalesIQ = require('./CheckOflineSalesIQ');
 const ZohoSyncSurveys = require('./ZohoSyncSurveys');
 
@@ -39,13 +39,19 @@ const TASK_REGISTRY = [
   {
     name: 'getSurveyFromYastartAndSentToZoho',
     key: 'getsurveyfromyastartandsenttozoho',
-    intervalMs: Number(process.env.ZOHO_SYNC_INTERVAL_MS || 20 * 1000),
+    intervalMs: Number(process.env.ZOHO_SYNC_INTERVAL_MS || 250 * 1000),
     task: null
   },
   {
     name: 'CheckOflineSalesIQ',
     key: 'checkofflinesalesiq',
     intervalMs: Number(process.env.CHECK_OFFLINE_INTERVAL_MS || 120 * 1000),
+    task: null
+  },
+  {
+    name: 'UpdatedCdrCleaned',
+    key: 'updatedcdrcleaned', 
+    intervalMs: Number(process.env.UPDATED_CDR_CLEANED_INTERVAL_MS || 20 * 1000),
     task: null
   }
 ];
@@ -168,6 +174,7 @@ async function sendSurveyRowsToZoho(rows) {
   const formattedRows = rows.map((row) => ({
     id: row.id ?? null,
     cdrid: row.cdrid ?? '',
+    uid: row.uid ?? '',
     satisfaction: row.satisfaction ?? 0,
     flag: row.flag ?? '',
     press_key: row.press_key ?? '',
@@ -224,9 +231,28 @@ async function fetchDatabaseTables() {
   }
 }
 
+async function UpdatedCdrCleaned() {
+  try {
+    const result = await UpdatedYastarDataCDR_Cleaned();
+    let updatedCount = 0;
+    if (Array.isArray(result)) {
+      updatedCount = result.length;
+    } else if (result && typeof result.rowCount === 'number') {
+      updatedCount = result.rowCount;
+    }
+    console.log(`✅ Updated CDR cleaned at ${new Date().toISOString()}: updatedRows=${updatedCount}`);
+  } catch (err) {
+    console.error(`❌ Failed to update CDR cleaned at ${new Date().toISOString()}:`, {
+      status: err.response?.status,
+      data: err.response?.data,
+      message: err.message
+    });
+  }
+}
 TASK_REGISTRY[0].task = callZohoFunction;
 TASK_REGISTRY[1].task = fetchDatabaseTables;
 TASK_REGISTRY[2].task = CheckOflineSalesIQ;
+TASK_REGISTRY[3].task = UpdatedCdrCleaned;
 
 function startBackgroundTasks() {
   const enabledTasks = getEnabledTaskConfigs();
