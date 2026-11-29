@@ -3,7 +3,7 @@ const { Pool } = require('pg');
 
 const config = {
     user: process.env.DB_USER || 'survey_user',
-    password: process.env.DB_PASSWORD || '2T7SzCb+FmrI',
+    password: process.env.DB_PASSWORD || 'AGwnb!D3rcV%&54L',
     host: process.env.DB_HOST || '34.185.206.104',
     port: Number(process.env.DB_PORT || 5432),
     database: process.env.DB_NAME || 'yeastar_reporting',
